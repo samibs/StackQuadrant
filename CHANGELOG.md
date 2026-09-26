@@ -2,6 +2,29 @@
 
 All notable changes to StackQuadrant are documented here.
 
+## [4.3.0] - 2026-09-26
+
+### Added
+- **AI News Stream** — RSS ingestion pipeline pulling from 50+ official AI/ML/dev-tool sources (Anthropic, OpenAI, AWS, Google, GitHub, arXiv, HackerNews, Reddit r/MachineLearning, and more), deduped by content fingerprint, scored, and surfaced at `/news` with featured + reverse-chronological sections
+- New `rss_feeds`, `rss_items`, and `rss_ingest_runs` tables; `getRecentNewsItems()` query
+- `rss-ingest` PM2 cron worker (daily) and `npm run rss:ingest` script
+- `NEWS` nav link in the header
+- 308 redirects for the two renamed tool entries (see Changed) so existing links don't 404
+
+### Changed
+- **Q3 2026 tool re-benchmark** — all 15 AI coding tools rescored across all 6 dimensions from real, sourced product/company developments (Mar–Sep 2026), replacing scores that had been static since the Feb 2026 launch seed. Full per-dimension evidence and rationale logged to `score_history`, `overall_score_history`, and each tool's public changelog at `/tools/[slug]/changelog`
+- **Windsurf → Devin Desktop** — tool entry renamed (slug, vendor, description) to reflect Cognition's Jun 2026 rebrand of the product
+- **Copilot Workspace → GitHub Copilot Coding Agent** — tool entry renamed to reflect GitHub's consolidation of the 2024 tech preview into Copilot Coding Agent / Agent HQ
+- **Continue** marked discontinued (acquired by Cursor and shut down, Jun 2026) and **Amazon Q Developer** marked sunsetting (AWS-announced end-of-support, Apr 2027) — both remain visible in listings with updated descriptions and scores reflecting frozen/declining investment
+- Quadrant relabeled "AI Coding Tools — 2026 Q1" → "2026 Q3"; all 15 quadrant x/y positions adjusted to match revised scores
+- Pinned `typescript` to `5.9.3` (was `^5`)
+
+### Fixed
+- `/news` had no `dynamic` export, so Next.js statically rendered it at build time — it served whatever data existed at the last build regardless of how current the underlying RSS ingest was. Added `export const dynamic = "force-dynamic"` to match `/blog`
+
+### Dependencies
+- Added `rss-parser` ^3.13.0
+
 ## [4.2.0] - 2026-03-24
 
 ### Added

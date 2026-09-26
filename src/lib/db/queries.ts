@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { tools, dimensions, toolScores, quadrants, quadrantPositions, benchmarks, benchmarkResults, stacks, stackTools, blogPosts, scoreHistory, overallScoreHistory, repos, repoCategories, repoDimensions, repoScores, showcaseProjects, showcaseToolLinks, suggestions, reports, changeJobs, toolChangelog, askQueries, appSettings, registeredSites, suggestionVotes, contributorStats, notificationLog } from "./schema";
+import { tools, dimensions, toolScores, quadrants, quadrantPositions, benchmarks, benchmarkResults, stacks, stackTools, blogPosts, rssFeeds, rssItems, scoreHistory, overallScoreHistory, repos, repoCategories, repoDimensions, repoScores, showcaseProjects, showcaseToolLinks, suggestions, reports, changeJobs, toolChangelog, askQueries, appSettings, registeredSites, suggestionVotes, contributorStats, notificationLog } from "./schema";
 import crypto from "crypto";
 import { eq, and, sql, desc, asc, ilike, count, gte, lte } from "drizzle-orm";
 
@@ -424,6 +424,35 @@ export async function getRecentBlogPosts(limit: number = 3) {
     tags: blogPosts.tags,
     publishedAt: blogPosts.publishedAt,
   }).from(blogPosts).where(eq(blogPosts.status, "published")).orderBy(desc(blogPosts.publishedAt)).limit(limit);
+}
+
+export async function getRecentNewsItems(limit: number = 10, tags: string[] = []) {
+  const conditions = [eq(rssItems.status, "published")];
+  if (tags.length > 0) {
+    conditions.push(sql`${rssItems.tags} @> ${tags}`);
+  }
+
+  const items = await db.select({
+    id: rssItems.id,
+    title: rssItems.title,
+    url: rssItems.url,
+    summary: rssItems.summary,
+    publishedAt: rssItems.publishedAt,
+    score: rssItems.score,
+    tags: rssItems.tags,
+    feedName: rssFeeds.name,
+    feedUrl: rssFeeds.url,
+  })
+    .from(rssItems)
+    .innerJoin(rssFeeds, eq(rssItems.feedId, rssFeeds.id))
+    .where(and(...conditions))
+    .orderBy(desc(rssItems.publishedAt))
+    .limit(limit);
+
+  return items.map((item) => ({
+    ...item,
+    tags: (item.tags || []) as string[],
+  }));
 }
 
 export async function getSiteStats() {

@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: "PAINGAPS", href: "/scans", premium: true },
   { label: "FINSERV", href: "/intelligence", premium: true },
   { label: "COMPARE", href: "/compare", premium: false },
+  { label: "NEWS", href: "/news", premium: false },
   { label: "BLOG", href: "/blog", premium: false },
 ] as const;
 

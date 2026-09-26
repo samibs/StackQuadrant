@@ -103,6 +103,7 @@ knowledge/staging/
 !.cursor/rules/
 !.agents/skills/
 !.gemini/skills/
+!.grok/skills/
 
 # Arena
 .arena/

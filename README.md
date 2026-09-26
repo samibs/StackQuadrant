@@ -1,7 +1,7 @@
 # StackQuadrant
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-4.2.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.3.0-blue.svg)](CHANGELOG.md)
 [![Built with Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -66,11 +66,13 @@ A data-driven intelligence platform for evaluating AI coding tools, open-source 
 - **API Key Management** — Generate/revoke API keys with plan-based rate limits and audit logging
 - **Report Generation** — CSV/JSON export for vendor pains, regulations, and sector overviews (Business/Enterprise only)
 
-### AI Blog & Content Automation
+### AI Blog & News
 - **AI Blog Writer** — Claude-powered blog generation from trending AI/LLM news (HackerNews + Reddit) every 2 days. Generates original analysis posts with developer-focused insights, auto-published to `/blog`
 - **Blog Admin API** — `GET/POST /api/v1/admin/blog` for creating and managing blog posts with validation and slug collision handling
+- **AI News Stream** — Continuously refreshed feed at `/news` pulling from 50+ official sources (Anthropic, OpenAI, AWS, Google, GitHub, arXiv, HackerNews, and more), auto-scored and ranked by relevance
 
 ### Automated Data Pipelines
+- **RSS News Ingestion** — Fetches and dedupes articles from 50+ curated feeds daily, with per-feed caching and keyword-based relevance scoring
 - **GitHub Sync** — Syncs stars, forks, issues, contributors, commits, and releases for all repos every 6 hours
 - **Repo Scoring** — Auto-recalculates quality scores across 6 dimensions 30 minutes after each GitHub sync
 - **Repo Discovery** — Discovers new AI/LLM repos from GitHub Search API weekly across 10 categories

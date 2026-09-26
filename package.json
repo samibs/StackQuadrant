@@ -1,6 +1,6 @@
 {
   "name": "stackquadrant",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -13,7 +13,8 @@
     "db:seed": "npx tsx src/lib/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "db:score": "npx tsx scripts/score-repos.ts",
-    "db:register-domains": "npx tsx scripts/register-domains.ts"
+    "db:register-domains": "npx tsx scripts/register-domains.ts",
+    "rss:ingest": "npx tsx scripts/rss-ingest-worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
@@ -33,6 +34,7 @@
     "postgres": "^3.4.8",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "rss-parser": "^3.13.0",
     "stripe": "^20.4.0",
     "uuid": "^13.0.0"
   },
@@ -50,6 +52,6 @@
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }
