@@ -278,7 +278,7 @@ Community projects are rated on three criteria (each 0-10):
 | GET | `/api/v1/showcase/github-info?url=` | Fetch GitHub repo info for form auto-fill |
 | GET | `/api/v1/showcase/verify?token=` | Email verification callback |
 | GET | `/api/v1/tools/:slug/changelog` | Tool change history |
-| POST | `/api/v1/widget/ask` | AI-powered query with MCP tools (rate: 20/hr) |
+| POST | `/api/v1/widget/ask` | AI-powered query with MCP tools (20/hr per visitor, 50/day site-wide) |
 | POST | `/api/v1/widget/suggest` | Submit structured suggestion (rate: 5/hr) |
 | POST | `/api/v1/widget/report` | Submit bug/data report (rate: 10/hr) |
 | POST | `/api/v1/widget/report/upload` | Screenshot upload (rate: 3/hr) |

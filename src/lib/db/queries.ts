@@ -1151,6 +1151,35 @@ export async function getSimilarSuggestions(toolSlug: string, type: string) {
 
 // --- Ask Queries Logging ---
 
+const DEFAULT_ASK_DAILY_LIMIT = 50;
+
+/**
+ * Reserves one paid AI question from the site-wide daily budget (UTC day).
+ * Returns false once the budget is used up. A single atomic statement, so parallel
+ * requests cannot overshoot, and the count survives restarts.
+ * Override the budget with ASK_DAILY_LIMIT; 0 switches AI questions off.
+ */
+export async function reserveAskSlot(): Promise<boolean> {
+  const configured = Number.parseInt(process.env.ASK_DAILY_LIMIT ?? "", 10);
+  const limit = Number.isNaN(configured) ? DEFAULT_ASK_DAILY_LIMIT : configured;
+  if (limit <= 0) return false;
+
+  const day = new Date().toISOString().slice(0, 10);
+  const rows = await db.execute(sql`
+    INSERT INTO app_settings AS s (key, value, updated_at, updated_by)
+    VALUES ('ask_daily_usage', jsonb_build_object('day', ${day}::text, 'count', 1), now(), 'system')
+    ON CONFLICT (key) DO UPDATE SET
+      value = jsonb_build_object(
+        'day', ${day}::text,
+        'count', CASE WHEN s.value->>'day' = ${day}::text THEN (s.value->>'count')::int + 1 ELSE 1 END
+      ),
+      updated_at = now()
+    WHERE s.value->>'day' IS DISTINCT FROM ${day}::text OR (s.value->>'count')::int < ${limit}::int
+    RETURNING s.key
+  `);
+  return rows.length > 0;
+}
+
 export async function logAskQuery(data: {
   query: string;
   normalizedQuery: string;

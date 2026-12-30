@@ -2,6 +2,14 @@
 
 All notable changes to StackQuadrant are documented here.
 
+## [Unreleased]
+
+### Security
+- AI questions (`/api/v1/widget/ask`, `/api/v1/gateway/ask`) now share a site-wide budget of 50 per UTC day, stored in `app_settings`. Override with `ASK_DAILY_LIMIT` (`0` switches them off)
+- `getClientIp()` uses `CF-Connecting-IP` when the request came from Cloudflare, and no longer trusts the caller-supplied part of `X-Forwarded-For`, which let anyone bypass every per-IP rate limit, including the login one
+- `context.toolSlug` and `context.pageUrl` are length-limited before they reach the prompt
+- The production server listens on `127.0.0.1` only, so nginx cannot be bypassed
+
 ## [4.3.0] - 2026-09-26
 
 ### Added
