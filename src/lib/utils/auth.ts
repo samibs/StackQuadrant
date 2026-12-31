@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { NextRequest } from "next/server";
+import { getClientIp } from "@/lib/utils/rate-limit";
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
@@ -31,9 +32,7 @@ export async function getAuthPayload(request: NextRequest) {
   try {
     return await verifyToken(token);
   } catch (err) {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim()
-      || request.headers.get("x-real-ip")
-      || "unknown";
+    const ip = getClientIp(request);
     console.warn(
       `[AUTH] Token verification failed — IP: ${ip}, Path: ${request.nextUrl.pathname}, Error: ${err instanceof Error ? err.message : "unknown"}`
     );

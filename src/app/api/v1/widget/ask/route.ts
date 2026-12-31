@@ -5,7 +5,7 @@ import { collectErrors, validateString } from "@/lib/utils/validate";
 import DOMPurify from "isomorphic-dompurify";
 import { createHash } from "crypto";
 import { TOOL_ANALYST_PROMPT, getMcpToolDefinitions, executeMcpTool } from "@/lib/mcp/server";
-import { logAskQuery, calculateConfidence } from "@/lib/db/queries";
+import { logAskQuery, calculateConfidence, reserveAskSlot } from "@/lib/db/queries";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,12 +27,21 @@ export async function POST(request: NextRequest) {
     }
 
     const question = DOMPurify.sanitize(body.question.trim());
-    const context = body.context || {};
+    // Caller-controlled text that ends up in the prompt, so keep it short
+    const context = {
+      toolSlug: typeof body.context?.toolSlug === "string" ? body.context.toolSlug.slice(0, 100) : "",
+      pageUrl: typeof body.context?.pageUrl === "string" ? body.context.pageUrl.slice(0, 300) : "",
+    };
 
     // Check for API key
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       return apiError("LLM_UNAVAILABLE", "AI service is not configured", 503);
+    }
+
+    // Every question past this point costs money, whoever is asking
+    if (!(await reserveAskSlot())) {
+      return apiError("DAILY_LIMIT_REACHED", "The AI analyst has reached its daily question limit. Please try again tomorrow.", 429);
     }
 
     // Get MCP tool definitions for Claude
