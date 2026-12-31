@@ -73,7 +73,7 @@ export default function AdminReportsPage() {
 
   useEffect(() => {
     if (loading) return;
-    fetchReports();
+    void Promise.resolve().then(fetchReports);
   }, [loading, fetchReports]);
 
   async function handleStatusChange(reportId: string, newStatus: string) {

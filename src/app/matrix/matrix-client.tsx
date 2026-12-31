@@ -85,7 +85,7 @@ export function MatrixClient({ tools }: { tools: ToolData[] }) {
     }
   };
 
-  const SortIndicator = ({ field }: { field: string }) => {
+  const sortIndicator = (field: string) => {
     if (sortBy !== field) return null;
     return <span style={{ marginLeft: "4px", fontSize: "10px" }}>{sortDir === "desc" ? "\u25BC" : "\u25B2"}</span>;
   };
@@ -218,7 +218,7 @@ export function MatrixClient({ tools }: { tools: ToolData[] }) {
                 onClick={() => handleSort("name")}
                 style={{ padding: "10px 12px", textAlign: "left", color: "var(--text-secondary)", fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}
               >
-                Tool <SortIndicator field="name" />
+                Tool {sortIndicator("name")}
               </th>
               <th
                 className="cursor-pointer select-none"
@@ -226,7 +226,7 @@ export function MatrixClient({ tools }: { tools: ToolData[] }) {
                 style={{ padding: "10px 12px", textAlign: "center", color: "var(--text-secondary)", fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}
               >
                 <span className="inline-flex items-center gap-1">
-                  Overall <SortIndicator field="overallScore" />
+                  Overall {sortIndicator("overallScore")}
                   <InfoIcon tip="Weighted average of all dimension scores. Higher is better (0-10 scale)." />
                 </span>
               </th>
@@ -238,7 +238,7 @@ export function MatrixClient({ tools }: { tools: ToolData[] }) {
                   style={{ padding: "10px 12px", textAlign: "left", color: "var(--text-secondary)", fontWeight: 600, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap", minWidth: "140px" }}
                 >
                   <span className="inline-flex items-center gap-1">
-                    {dim.name} <SortIndicator field={dim.slug} />
+                    {dim.name} {sortIndicator(dim.slug)}
                     {dim.description && (
                       <InfoIcon tip={
                         <span>

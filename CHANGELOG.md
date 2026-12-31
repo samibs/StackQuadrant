@@ -10,6 +10,10 @@ All notable changes to StackQuadrant are documented here.
 - `context.toolSlug` and `context.pageUrl` are length-limited before they reach the prompt
 - The production server listens on `127.0.0.1` only, so nginx cannot be bypassed
 
+### Fixed
+- `/sitemap.xml`, `/llms.txt` and `/llms-full.txt` are rendered on request instead of at build time, so new content appears without a deploy and builds no longer need a populated database
+- Resolved the 18 lint errors that failed CI, without disabling any rules. Theme state now follows the `data-theme` attribute, and the matrix sort arrows are no longer recreated on every render
+
 ## [4.3.0] - 2026-09-26
 
 ### Added

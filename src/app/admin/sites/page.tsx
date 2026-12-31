@@ -32,7 +32,7 @@ export default function AdminSitesPage() {
   }, [authFetch]);
 
   useEffect(() => {
-    if (!loading) fetchSites();
+    if (!loading) void Promise.resolve().then(fetchSites);
   }, [loading, fetchSites]);
 
   const handleSave = async () => {
