@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "db:score": "npx tsx scripts/score-repos.ts",
     "db:register-domains": "npx tsx scripts/register-domains.ts",
-    "rss:ingest": "npx tsx scripts/rss-ingest-worker.ts"
+    "rss:ingest": "npx tsx scripts/rss-ingest-worker.ts",
+    "test": "node --import tsx --test src/components/seo/__tests__/json-ld.test.ts src/components/seo/__tests__/json-ld-render.test.tsx src/app/llms.txt/__tests__/route.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
