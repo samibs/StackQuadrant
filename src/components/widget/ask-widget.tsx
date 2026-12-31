@@ -1169,7 +1169,7 @@ function ReportMode() {
             <input type="text" value={toolSlug} onChange={(e) => setToolSlug(e.target.value)} placeholder="Tool name or slug" style={inputStyle} />
           </div>
           <div>
-            <label style={labelStyle}>What's wrong? *</label>
+            <label style={labelStyle}>What&apos;s wrong? *</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the incorrect data..." maxLength={2000} rows={2} style={{ ...inputStyle, resize: "vertical" }} />
           </div>
           <div>

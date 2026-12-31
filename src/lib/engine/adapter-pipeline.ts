@@ -56,7 +56,7 @@ export async function runAdapter(adapter: SourceAdapter): Promise<{
       completedAt: new Date(),
       errorMessage,
     }).where(
-      require("drizzle-orm").eq(sourceAdapterRuns.id, run.id)
+      eq(sourceAdapterRuns.id, run.id)
     );
 
     return { runId: run.id, signalsFetched: 0, status: "failed", error: errorMessage };

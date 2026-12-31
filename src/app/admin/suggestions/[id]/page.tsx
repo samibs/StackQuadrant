@@ -93,7 +93,7 @@ export default function AdminSuggestionDetailPage() {
 
   useEffect(() => {
     if (loading) return;
-    fetchSuggestion();
+    void Promise.resolve().then(fetchSuggestion);
   }, [loading, fetchSuggestion]);
 
   async function handleApprove() {

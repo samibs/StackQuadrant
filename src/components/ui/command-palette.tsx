@@ -34,10 +34,7 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open) return;
     const cacheValid = searchCache && (Date.now() - searchCache.fetchedAt) < CACHE_TTL_MS;
-    if (cacheValid && searchCache) {
-      setItems(searchCache.items);
-      return;
-    }
+    if (cacheValid) return; // items already hold the cached results
     fetch("/api/v1/search")
       .then((res) => res.json())
       .then((data) => {

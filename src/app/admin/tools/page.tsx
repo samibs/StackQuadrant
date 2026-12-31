@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/lib/hooks/use-admin";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface Tool {
   id: string;
@@ -20,18 +20,18 @@ export default function AdminToolsPage() {
   const [tools, setTools] = useState<Tool[]>([]);
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (loading) return;
-    fetchTools();
-  }, [loading]);
-
-  async function fetchTools() {
+  const fetchTools = useCallback(async () => {
     try {
       const res = await authFetch("/api/v1/admin/tools");
       const data = await res.json();
       setTools(data.data || []);
     } catch {}
-  }
+  }, [authFetch]);
+
+  useEffect(() => {
+    if (loading) return;
+    void Promise.resolve().then(fetchTools);
+  }, [loading, fetchTools]);
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this tool? This action cannot be undone.")) return;
