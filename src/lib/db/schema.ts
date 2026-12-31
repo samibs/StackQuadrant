@@ -180,6 +180,76 @@ export const blogPosts = pgTable("blog_posts", {
   index("blog_posts_status_published_idx").on(table.status, table.publishedAt),
 ]);
 
+// ============================================
+// RSS Ingestion — News Feed Pipeline
+// ============================================
+
+export const rssFeeds = pgTable("rss_feeds", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 200 }).notNull(),
+  url: text("url").notNull(),
+  site: varchar("site", { length: 50 }).notNull().default("stackquadrant"),
+  category: varchar("category", { length: 120 }),
+  tags: jsonb("tags").$type<string[]>().default([]),
+  includeKeywords: jsonb("include_keywords").$type<string[]>().default([]),
+  excludeKeywords: jsonb("exclude_keywords").$type<string[]>().default([]),
+  minScore: integer("min_score").notNull().default(30),
+  weight: integer("weight").notNull().default(1),
+  enabled: boolean("enabled").notNull().default(true),
+  lastFetchedAt: timestamp("last_fetched_at", { withTimezone: true }),
+  lastEtag: varchar("last_etag", { length: 200 }),
+  lastModified: varchar("last_modified", { length: 200 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  unique("rss_feeds_url_unique").on(table.url),
+  index("rss_feeds_enabled_idx").on(table.enabled),
+  index("rss_feeds_site_idx").on(table.site),
+]);
+
+export const rssItems = pgTable("rss_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  feedId: uuid("feed_id").notNull().references(() => rssFeeds.id, { onDelete: "cascade" }),
+  guid: text("guid").notNull(),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  author: varchar("author", { length: 200 }),
+  summary: text("summary"),
+  content: text("content"),
+  imageUrl: varchar("image_url", { length: 500 }),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+  score: integer("score").notNull().default(0),
+  scoreBreakdown: jsonb("score_breakdown").$type<Record<string, number>>().default({}),
+  tags: jsonb("tags").$type<string[]>().default([]),
+  status: varchar("status", { length: 20 }).notNull().default("published"),
+  fingerprint: varchar("fingerprint", { length: 64 }).notNull(),
+  raw: jsonb("raw").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  unique("rss_items_feed_guid_unique").on(table.feedId, table.guid),
+  unique("rss_items_fingerprint_unique").on(table.fingerprint),
+  index("rss_items_feed_idx").on(table.feedId),
+  index("rss_items_status_published_idx").on(table.status, table.publishedAt),
+  index("rss_items_score_idx").on(table.score),
+]);
+
+export const rssIngestRuns = pgTable("rss_ingest_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  feedId: uuid("feed_id").notNull().references(() => rssFeeds.id, { onDelete: "cascade" }),
+  status: varchar("status", { length: 20 }).notNull(), // success, failed, not_modified
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  itemsSeen: integer("items_seen").notNull().default(0),
+  itemsInserted: integer("items_inserted").notNull().default(0),
+  itemsSkipped: integer("items_skipped").notNull().default(0),
+  durationMs: integer("duration_ms"),
+  errorMessage: text("error_message"),
+}, (table) => [
+  index("rss_ingest_runs_feed_idx").on(table.feedId),
+  index("rss_ingest_runs_status_idx").on(table.status),
+  index("rss_ingest_runs_fetched_at_idx").on(table.fetchedAt),
+]);
+
 export const adminUsers = pgTable("admin_users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: varchar("email", { length: 320 }).notNull().unique(),

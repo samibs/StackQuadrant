@@ -15,7 +15,8 @@ import { eq, desc, asc } from "drizzle-orm";
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://stackquadrant.com";
 const CONTENT_LICENSE_URL = process.env.NEXT_PUBLIC_CONTENT_LICENSE_URL;
 
-export const revalidate = 3600;
+// Reads the database, so render on request: a build must not need a populated database
+export const dynamic = "force-dynamic";
 
 interface BenchmarkMetric {
   name: string;

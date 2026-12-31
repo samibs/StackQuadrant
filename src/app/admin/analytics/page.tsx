@@ -104,7 +104,7 @@ export default function AdminAnalyticsPage() {
     setLoading(false);
   }, [authFetch, period, siteFilter]);
 
-  useEffect(() => { if (!authLoading) fetchData(); }, [authLoading, fetchData]);
+  useEffect(() => { if (!authLoading) void Promise.resolve().then(fetchData); }, [authLoading, fetchData]);
 
   const handleThresholdSave = async () => {
     const val = parseInt(thresholdInput, 10);

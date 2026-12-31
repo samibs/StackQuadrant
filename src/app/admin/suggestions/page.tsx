@@ -79,7 +79,7 @@ export default function AdminSuggestionsPage() {
 
   useEffect(() => {
     if (loading) return;
-    fetchSuggestions();
+    void Promise.resolve().then(fetchSuggestions);
   }, [loading, fetchSuggestions]);
 
   if (loading) {

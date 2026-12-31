@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Panel } from "@/components/layout/panel";
@@ -114,11 +114,8 @@ export function DashboardClient({ tools, quadrants, benchmarks, stacks, blogPost
   const hasData = tools.length > 0 || quadrants.length > 0;
   const searchParams = useSearchParams();
   const confirmed = searchParams.get("confirmed");
-  const [showBanner, setShowBanner] = useState(false);
-
-  useEffect(() => {
-    if (confirmed === "success") setShowBanner(true);
-  }, [confirmed]);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const showBanner = confirmed === "success" && !bannerDismissed;
 
   return (
     <div style={{ padding: "var(--grid-gap)", minHeight: "calc(100vh - var(--header-height))", display: "flex", flexDirection: "column" }}>
@@ -133,10 +130,10 @@ export function DashboardClient({ tools, quadrants, benchmarks, stacks, blogPost
           }}
         >
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--score-high)" }}>
-            Subscription confirmed! You'll receive updates on new evaluations and benchmarks.
+            Subscription confirmed! You&apos;ll receive updates on new evaluations and benchmarks.
           </span>
           <button
-            onClick={() => setShowBanner(false)}
+            onClick={() => setBannerDismissed(true)}
             style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontFamily: "var(--font-mono)", fontSize: "14px" }}
           >
             x
@@ -159,7 +156,7 @@ export function DashboardClient({ tools, quadrants, benchmarks, stacks, blogPost
           The Independent Benchmark for AI Developer Tools
         </h1>
         <p style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--text-secondary)", marginTop: "var(--space-2)" }}>
-          Data-driven evaluations across 6 dimensions. No sponsorships. No pay-to-rank.
+          Data-driven evaluations across 6 dimensions. Auto-synced metrics. AI-generated blog. No sponsorships. No pay-to-rank.
         </p>
         {siteStats && (
           <div className="flex items-center gap-[var(--space-4)] mt-[var(--space-3)]" style={{ flexWrap: "wrap" }}>

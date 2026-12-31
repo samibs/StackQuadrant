@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Windsurf was discontinued and rebranded to Devin Desktop by Cognition (Jun 2, 2026).
+      { source: "/tools/windsurf", destination: "/tools/devin-desktop", permanent: true },
+      { source: "/tools/windsurf/changelog", destination: "/tools/devin-desktop/changelog", permanent: true },
+      // Copilot Workspace was folded into GitHub Copilot Coding Agent / Agent HQ.
+      { source: "/tools/copilot-workspace", destination: "/tools/github-copilot-coding-agent", permanent: true },
+      { source: "/tools/copilot-workspace/changelog", destination: "/tools/github-copilot-coding-agent/changelog", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

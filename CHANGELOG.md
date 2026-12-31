@@ -2,6 +2,53 @@
 
 All notable changes to StackQuadrant are documented here.
 
+## [Unreleased]
+
+### Security
+- AI questions (`/api/v1/widget/ask`, `/api/v1/gateway/ask`) now share a site-wide budget of 50 per UTC day, stored in `app_settings`. Override with `ASK_DAILY_LIMIT` (`0` switches them off)
+- `getClientIp()` uses `CF-Connecting-IP` when the request came from Cloudflare, and no longer trusts the caller-supplied part of `X-Forwarded-For`, which let anyone bypass every per-IP rate limit, including the login one
+- `context.toolSlug` and `context.pageUrl` are length-limited before they reach the prompt
+- The production server listens on `127.0.0.1` only, so nginx cannot be bypassed
+
+### Fixed
+- `/sitemap.xml`, `/llms.txt` and `/llms-full.txt` are rendered on request instead of at build time, so new content appears without a deploy and builds no longer need a populated database
+- Resolved the 18 lint errors that failed CI, without disabling any rules. Theme state now follows the `data-theme` attribute, and the matrix sort arrows are no longer recreated on every render
+
+## [4.3.0] - 2026-09-26
+
+### Added
+- **AI News Stream** — RSS ingestion pipeline pulling from 50+ official AI/ML/dev-tool sources (Anthropic, OpenAI, AWS, Google, GitHub, arXiv, HackerNews, Reddit r/MachineLearning, and more), deduped by content fingerprint, scored, and surfaced at `/news` with featured + reverse-chronological sections
+- New `rss_feeds`, `rss_items`, and `rss_ingest_runs` tables; `getRecentNewsItems()` query
+- `rss-ingest` PM2 cron worker (daily) and `npm run rss:ingest` script
+- `NEWS` nav link in the header
+- 308 redirects for the two renamed tool entries (see Changed) so existing links don't 404
+
+### Changed
+- **Q3 2026 tool re-benchmark** — all 15 AI coding tools rescored across all 6 dimensions from real, sourced product/company developments (Mar–Sep 2026), replacing scores that had been static since the Feb 2026 launch seed. Full per-dimension evidence and rationale logged to `score_history`, `overall_score_history`, and each tool's public changelog at `/tools/[slug]/changelog`
+- **Windsurf → Devin Desktop** — tool entry renamed (slug, vendor, description) to reflect Cognition's Jun 2026 rebrand of the product
+- **Copilot Workspace → GitHub Copilot Coding Agent** — tool entry renamed to reflect GitHub's consolidation of the 2024 tech preview into Copilot Coding Agent / Agent HQ
+- **Continue** marked discontinued (acquired by Cursor and shut down, Jun 2026) and **Amazon Q Developer** marked sunsetting (AWS-announced end-of-support, Apr 2027) — both remain visible in listings with updated descriptions and scores reflecting frozen/declining investment
+- Quadrant relabeled "AI Coding Tools — 2026 Q1" → "2026 Q3"; all 15 quadrant x/y positions adjusted to match revised scores
+- Pinned `typescript` to `5.9.3` (was `^5`)
+
+### Fixed
+- `/news` had no `dynamic` export, so Next.js statically rendered it at build time — it served whatever data existed at the last build regardless of how current the underlying RSS ingest was. Added `export const dynamic = "force-dynamic"` to match `/blog`
+
+### Dependencies
+- Added `rss-parser` ^3.13.0
+
+## [4.2.0] - 2026-03-24
+
+### Added
+- **Automated blog writer** — Claude-powered blog generation from trending AI/LLM news (HackerNews + Reddit). Runs every 2 days via PM2 cron, generates HTML blog posts with AI analysis, and publishes directly to the database
+- **Blog admin API** — `POST /api/v1/admin/blog` for creating blog posts with validation and slug collision handling. `GET /api/v1/admin/blog` for listing all posts
+- **Scan queue worker** — Standalone PM2 cron job (every 15min) picks up queued PainGaps scans and executes them automatically. No more manual-only scan execution
+- **Repo scoring scheduler** — Quality scores now auto-recalculate 30min after each GitHub sync (every 6h), keeping scores fresh with latest metrics
+- **@anthropic-ai/sdk** — Added as production dependency for Claude-powered blog generation
+
+### Changed
+- **Full PM2 automation** — All data pipelines now run on schedule: GitHub sync (6h), repo scoring (6h+30m), repo discovery (weekly), scan queue (15min), blog writer (2 days)
+
 ## [4.1.0] - 2026-03-03
 
 ### Added

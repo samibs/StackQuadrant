@@ -71,6 +71,7 @@ interface TooltipState {
   tool: QuadrantTool;
   x: number;
   y: number;
+  containerWidth: number;
 }
 
 export function QuadrantChart({
@@ -168,6 +169,7 @@ export function QuadrantChart({
       tool,
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
+      containerWidth: containerRef.current.clientWidth,
     });
   };
 
@@ -352,7 +354,7 @@ export function QuadrantChart({
             transition={{ duration: 0.15 }}
             style={{
               position: "absolute",
-              left: Math.min(tooltip.x + 12, (containerRef.current?.clientWidth || 400) - 220),
+              left: Math.min(tooltip.x + 12, (tooltip.containerWidth || 400) - 220),
               top: Math.max(tooltip.y - 10, 0),
               zIndex: 50,
               background: "var(--bg-surface)",

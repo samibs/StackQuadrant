@@ -32,10 +32,63 @@ export function rateLimit(
   return { success: true, remaining: limit - entry.count, resetAt: entry.resetAt };
 }
 
+// Cloudflare's published edge ranges: https://www.cloudflare.com/ips/
+const CLOUDFLARE_RANGES = [
+  "173.245.48.0/20",
+  "103.21.244.0/22",
+  "103.22.200.0/22",
+  "103.31.4.0/22",
+  "141.101.64.0/18",
+  "108.162.192.0/18",
+  "190.93.240.0/20",
+  "188.114.96.0/20",
+  "197.234.240.0/22",
+  "198.41.128.0/17",
+  "162.158.0.0/15",
+  "104.16.0.0/13",
+  "104.24.0.0/14",
+  "172.64.0.0/13",
+  "131.0.72.0/22",
+  "2400:cb00::/32",
+  "2606:4700::/32",
+  "2803:f800::/32",
+  "2405:b500::/32",
+  "2405:8100::/32",
+  "2a06:98c0::/29",
+  "2c0f:f248::/32",
+];
+
+// First 32 bits of an address. Enough here: no Cloudflare range is narrower than that.
+function leadingBits(ip: string): number | null {
+  const isV6 = ip.includes(":");
+  const parts = isV6 ? ip.split(":").slice(0, 2) : ip.split(".");
+  if (parts.length !== (isV6 ? 2 : 4)) return null;
+  const value = parts.reduce(
+    (acc, part) => acc * (isV6 ? 65536 : 256) + Number.parseInt(part || "0", isV6 ? 16 : 10),
+    0
+  );
+  return Number.isNaN(value) ? null : value;
+}
+
+function isCloudflare(ip: string): boolean {
+  const address = leadingBits(ip);
+  if (address === null) return false;
+  return CLOUDFLARE_RANGES.some((range) => {
+    const [base, bits] = range.split("/");
+    if (base.includes(":") !== ip.includes(":")) return false;
+    const blockSize = 2 ** (32 - Number(bits));
+    return Math.floor(address / blockSize) === Math.floor(leadingBits(base)! / blockSize);
+  });
+}
+
+// Visitors reach the app through Cloudflare and then nginx. nginx sets X-Real-IP to whoever
+// connected to it, so CF-Connecting-IP is only believed when that was Cloudflare. Anything
+// else in these headers can be faked by the caller, including early X-Forwarded-For entries.
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  const real = request.headers.get("x-real-ip");
-  if (real) return real;
-  return "unknown";
+  const peer =
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
+    "unknown";
+  const visitor = request.headers.get("cf-connecting-ip")?.trim();
+  return visitor && isCloudflare(peer) ? visitor : peer;
 }

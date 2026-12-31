@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { tools, dimensions, toolScores, quadrants, quadrantPositions, benchmarks, benchmarkResults, stacks, stackTools, blogPosts, scoreHistory, overallScoreHistory, repos, repoCategories, repoDimensions, repoScores, showcaseProjects, showcaseToolLinks, suggestions, reports, changeJobs, toolChangelog, askQueries, appSettings, registeredSites, suggestionVotes, contributorStats, notificationLog } from "./schema";
+import { tools, dimensions, toolScores, quadrants, quadrantPositions, benchmarks, benchmarkResults, stacks, stackTools, blogPosts, rssFeeds, rssItems, scoreHistory, overallScoreHistory, repos, repoCategories, repoDimensions, repoScores, showcaseProjects, showcaseToolLinks, suggestions, reports, changeJobs, toolChangelog, askQueries, appSettings, registeredSites, suggestionVotes, contributorStats, notificationLog } from "./schema";
 import crypto from "crypto";
 import { eq, and, sql, desc, asc, ilike, count, gte, lte } from "drizzle-orm";
 
@@ -424,6 +424,35 @@ export async function getRecentBlogPosts(limit: number = 3) {
     tags: blogPosts.tags,
     publishedAt: blogPosts.publishedAt,
   }).from(blogPosts).where(eq(blogPosts.status, "published")).orderBy(desc(blogPosts.publishedAt)).limit(limit);
+}
+
+export async function getRecentNewsItems(limit: number = 10, tags: string[] = []) {
+  const conditions = [eq(rssItems.status, "published")];
+  if (tags.length > 0) {
+    conditions.push(sql`${rssItems.tags} @> ${tags}`);
+  }
+
+  const items = await db.select({
+    id: rssItems.id,
+    title: rssItems.title,
+    url: rssItems.url,
+    summary: rssItems.summary,
+    publishedAt: rssItems.publishedAt,
+    score: rssItems.score,
+    tags: rssItems.tags,
+    feedName: rssFeeds.name,
+    feedUrl: rssFeeds.url,
+  })
+    .from(rssItems)
+    .innerJoin(rssFeeds, eq(rssItems.feedId, rssFeeds.id))
+    .where(and(...conditions))
+    .orderBy(desc(rssItems.publishedAt))
+    .limit(limit);
+
+  return items.map((item) => ({
+    ...item,
+    tags: (item.tags || []) as string[],
+  }));
 }
 
 export async function getSiteStats() {
@@ -1121,6 +1150,35 @@ export async function getSimilarSuggestions(toolSlug: string, type: string) {
 // ============================================
 
 // --- Ask Queries Logging ---
+
+const DEFAULT_ASK_DAILY_LIMIT = 50;
+
+/**
+ * Reserves one paid AI question from the site-wide daily budget (UTC day).
+ * Returns false once the budget is used up. A single atomic statement, so parallel
+ * requests cannot overshoot, and the count survives restarts.
+ * Override the budget with ASK_DAILY_LIMIT; 0 switches AI questions off.
+ */
+export async function reserveAskSlot(): Promise<boolean> {
+  const configured = Number.parseInt(process.env.ASK_DAILY_LIMIT ?? "", 10);
+  const limit = Number.isNaN(configured) ? DEFAULT_ASK_DAILY_LIMIT : configured;
+  if (limit <= 0) return false;
+
+  const day = new Date().toISOString().slice(0, 10);
+  const rows = await db.execute(sql`
+    INSERT INTO app_settings AS s (key, value, updated_at, updated_by)
+    VALUES ('ask_daily_usage', jsonb_build_object('day', ${day}::text, 'count', 1), now(), 'system')
+    ON CONFLICT (key) DO UPDATE SET
+      value = jsonb_build_object(
+        'day', ${day}::text,
+        'count', CASE WHEN s.value->>'day' = ${day}::text THEN (s.value->>'count')::int + 1 ELSE 1 END
+      ),
+      updated_at = now()
+    WHERE s.value->>'day' IS DISTINCT FROM ${day}::text OR (s.value->>'count')::int < ${limit}::int
+    RETURNING s.key
+  `);
+  return rows.length > 0;
+}
 
 export async function logAskQuery(data: {
   query: string;

@@ -47,7 +47,7 @@ export default function AdminContributorsPage() {
 
   useEffect(() => {
     if (loading) return;
-    fetchContributors();
+    void Promise.resolve().then(fetchContributors);
   }, [loading, fetchContributors]);
 
   if (loading) {
