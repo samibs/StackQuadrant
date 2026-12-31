@@ -6,6 +6,9 @@ import { BEST_FOR_CATEGORIES } from "@/lib/db/queries";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://stackquadrant.com";
 
+// Render on request, otherwise pages added after a deploy stay out of the sitemap
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [publishedTools, publishedQuadrants, publishedBenchmarks, publishedStacks, publishedRepos, repoCats, publishedShowcase] = await Promise.all([
     db.select({ slug: tools.slug, updatedAt: tools.updatedAt }).from(tools).where(eq(tools.status, "published")),

@@ -4,7 +4,8 @@ import { eq, desc, asc } from "drizzle-orm";
 import { BEST_FOR_CATEGORIES } from "@/lib/db/queries";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://stackquadrant.com";
-export const revalidate = 3600;
+// Reads the database, so render on request: a build must not need a populated database
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const [publishedTools, publishedQuadrants, publishedBenchmarks, publishedStacks, publishedRepos, publishedRepoCategories] = await Promise.all([
